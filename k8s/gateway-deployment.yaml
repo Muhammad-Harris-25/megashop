@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: megashop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api-gateway }
+  template:
+    metadata:
+      labels: { app: api-gateway }
+    spec:
+      containers:
+      - name: app
+        image: haris25/megashop-api-gateway:latest
+        ports: [{ containerPort: 8080 }]
+        envFrom:
+        - configMapRef: { name: megashop-config }
+        readinessProbe: { httpGet: { path: /api/healthz, port: 8080 }, initialDelaySeconds: 5 }
+        livenessProbe:  { httpGet: { path: /api/healthz, port: 8080 }, initialDelaySeconds: 10 }
